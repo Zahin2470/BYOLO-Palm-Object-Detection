@@ -1,0 +1,2 @@
+Copy your trusted BYOLO-Palm detector checkpoint to best.pt in this folder.
+Use the final fine-tuned detection weights, rather than the BYOL pretraining weights.

@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e211e">
+<title>BYOLO-Palm · BYOLO-Palm for UAV-Based Palm Monitoring</title>
+<link rel="stylesheet" href="{% static 'app.css' %}?v=2"><script defer src="{% static 'app.js' %}"></script></head>
+<body>
+<header><div class="bar"><a class="brand" href="#detect"><span class="mark" aria-hidden="true">✳</span> BYOLO<span class="brandEnd">Palm</span></a>
+<span class="model"><i class="{% if has_file %}ready{% endif %}"></i>{% if has_file %}Checkpoint present{% else %}Checkpoint needed{% endif %}</span></div></header>
+<main>
+<div class="hero"><div class="terrain" aria-hidden="true"></div><div class="grid" aria-hidden="true"></div><div class="aim" aria-hidden="true"><i></i></div>
+<div class="heroText"><span class="modeltype">BYOL · YOLOv12s</span><h1>BYOLO-Palm for UAV-Based Palm Condition Monitoring </h1><p>Inspect palm crowns in UAV imagery and evaluate transfer</p></div></div>
+<nav aria-label="Workspace"><a id="detectNav" href="#detect"><span aria-hidden="true">⌖</span> Detection studio</a><a id="validateNav" href="#validate"><span aria-hidden="true">▦</span> Cross-dataset validation</a></nav>
+{% if not has_file %}<aside>Place your fine-tuned detector at <code>weights/best.pt</code> and refresh to enable inference.</aside>{% endif %}
+<div id="detection">
+<div class="heading"><div><h2>Palm detection</h2><p>Choose one image or build a batch. Review each prediction at your own pace.</p></div></div>
+<form id="analysis" method="post" action="{% url 'detect' %}" enctype="multipart/form-data">{% csrf_token %}
+<div class="studio">
+<section class="panel input"><div class="panelHead"><h3>Image queue</h3><b id="queueSize" class="number">0</b></div>
+<label class="drop" id="drop"><span class="uploadIcon" aria-hidden="true">↑</span><strong>Choose images</strong><span>or drop JPEG, PNG or WebP files here</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<ol id="queue" aria-label="Images in this batch"></ol><div class="queueTools"><span id="queueInfo">20 MiB per image</span><button id="clear" type="button" class="link" hidden>Clear batch</button></div>
+<div class="slider"><label for="confidence">Confidence cutoff</label><output for="confidence" id="cutoff">0.25</output><input id="confidence" type="range" min=".01" max=".99" step=".01" value=".25"></div>
+<button class="primary" id="run" disabled>Run detection <span aria-hidden="true">→</span></button>
+<button type="button" id="stop" class="sub" hidden>Stop after current image</button>
+</section>
+<section class="panel inspect"><div class="panelHead"><h3>Image inspector</h3><div class="switch"><button type="button" id="srcMode">Source</button><button type="button" id="resMode" disabled>Overlay</button></div></div>
+<div class="viewer" id="viewer"><div id="idle"><div class="cross" aria-hidden="true"></div><strong>Select an image to inspect</strong><span>Your source image and detection overlay appear here.</span></div><img hidden id="viewImage" alt="Selected UAV image"><div class="sweep"></div></div>
+<div class="inspectorFoot"><div><strong id="imageName">No image selected</strong><small id="imageInfo">—</small></div><a class="link" id="saveImage" hidden>Save overlay ↓</a></div>
+</section></div></form>
+<p id="feedback" class="feedback" role="status"></p>
+<section class="panel summary"><div class="panelHead"><div><h3>Detection summary</h3><small id="summaryScope">Selected image</small></div><button class="sub" id="saveJson" disabled>Export batch JSON ↓</button></div>
+<div class="stats" id="counts"></div><details id="details" hidden><summary>Box coordinates &amp; confidence</summary><div class="tableWrap"><table><thead><tr><th>Class</th><th>Confidence</th><th>Box [x1, y1, x2, y2] · px</th></tr></thead><tbody id="boxes"></tbody></table></div></details></section>
+</div>
+<div id="validation" hidden><div class="heading"><div><h2>Cross-dataset validation</h2><p>Evaluate your Palm-trained checkpoint against labelled test images.</p></div></div>
+<div class="evalGrid"><form id="evaluate" class="panel evalForm" method="post" action="{% url 'validate_dataset' %}" enctype="multipart/form-data">{% csrf_token %}
+<h3>Evaluation inputs</h3><label>Test target<select id="target" name="target"><option value="sawit">Sawit-Detect-3 v5 · external transfer</option><option value="palm">Palm-Apuo6 v3 · source reference</option></select></label>
+<label>Test image ZIP<input name="archive" type="file" accept=".zip" required></label>
+<label>Test COCO annotations <small>Optional if included in ZIP</small><input name="annotations" type="file" accept=".json,application/json"></label>
+<p class="hint">Using the 40-image sample ZIP? Attach the original test annotations for the selected target. Only its 20 matching images are scored.</p>
+<button class="primary" id="evalRun">Evaluate checkpoint <span>→</span></button>
+<p id="evalFeedback" class="feedback" role="status"></p></form>
+<div class="evalRight"><section class="panel evalResults"><div class="panelHead"><h3>Measured results</h3><button id="evalJson" class="link" hidden>Export JSON ↓</button></div>
+<div class="scoreline" id="scores"></div><div id="evalMeta">Run an evaluation to measure this checkpoint and image set.</div>
+<div class="tableWrap" id="perClass" hidden></div></section>
+<section class="reference"><span class="modeltype">NOTEBOOK REFERENCE</span><h3>Palm → Sawit</h3><p>Saved forward-transfer run on 321 test images. Your selected subset and checkpoint may differ.</p><div class="refMetrics"><span><b>0.9949</b>mAP@0.50</span><span><b>0.9800</b>mAP@0.50:0.95</span></div></section></div></div></div>
+</main></body></html>
